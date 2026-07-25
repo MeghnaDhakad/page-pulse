@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Pulse</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; padding: 2rem; }
+        .result { margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; display: none; }
+        .error { color: #d93025; margin-top: 10px; font-weight: bold; }
+        footer { margin-top: 50px; text-align: center; font-size: 0.9em; border-top: 1px solid #ddd; padding-top: 20px; }
+        input { width: 70%; padding: 10px; border-radius: 4px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; border: none; background: #0056b3; color: white; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #004494; }
+    </style>
+</head>
+<body>
+    <h1>Page Pulse</h1>
+    <p>Audit any URL for basic SEO and performance metrics.</p>
+    
+    <input type="text" id="urlInput" placeholder="example.com">
+    <button onclick="auditUrl()">Audit</button>
+    
+    <div id="error" class="error"></div>
+    
+    <div id="result" class="result">
+        <h3>Audit Report</h3>
+        <p><strong>HTTP Status:</strong> <span id="r-status"></span></p>
+        <p><strong>Response Time:</strong> <span id="r-time"></span> ms</p>
+        <p><strong>Page Title:</strong> <span id="r-title"></span></p>
+        <p><strong>Meta Description:</strong> <span id="r-desc"></span></p>
+        <p><strong>H1 Count:</strong> <span id="r-h1"></span></p>
+        <p><strong>Images Missing Alt Text:</strong> <span id="r-img"></span></p>
+        <p><strong>Approx. Word Count:</strong> <span id="r-words"></span></p>
+    </div>
+
+    <footer>
+        <a href="https://digitalheroesco.com" target="_blank">Built for Digital Heroes Training Task</a>
+    </footer>
+
+    <script>
+        async function auditUrl() {
+            const url = document.getElementById('urlInput').value;
+            const errorDiv = document.getElementById('error');
+            const resultDiv = document.getElementById('result');
+            
+            errorDiv.textContent = 'Auditing...';
+            resultDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/audit?url=${encodeURIComponent(url)}`);
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.detail || 'Failed to fetch data');
+
+                document.getElementById('r-status').textContent = data.status_code;
+                document.getElementById('r-time').textContent = data.response_time_ms;
+                document.getElementById('r-title').textContent = data.title || 'None found';
+                document.getElementById('r-desc').textContent = data.meta_description || 'None found';
+                document.getElementById('r-h1').textContent = data.h1_count;
+                document.getElementById('r-img').textContent = data.images_missing_alt;
+                document.getElementById('r-words').textContent = data.word_count;
+
+                errorDiv.textContent = '';
+                resultDiv.style.display = 'block';
+            } catch (err) {
+                errorDiv.textContent = err.message;
+            }
+        }
+    </script>
+</body>
+</html>
